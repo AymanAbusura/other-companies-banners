@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML5 Banners Showcase — Multi-Brand</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;1,400&family=Barlow+Condensed:wght@400;600;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --track-color: #22c55e;
+  }
+
+  body {
+    background: #0c0c0f;
+    min-height: 100vh;
+    padding: 48px 32px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ==================== PAGE HEADER ==================== */
+  .page-header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+  .page-header h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 28px;
+    color: #fff;
+    letter-spacing: -0.03em;
+  }
+  .page-header p {
+    color: rgba(255,255,255,0.3);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  /* ==================== TRACKING PANEL ==================== */
+  #tracker-panel {
+    position: fixed;
+    top: 16px; right: 16px;
+    width: 280px;
+    background: rgba(10,10,14,0.95);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    z-index: 1000;
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .tracker-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .tracker-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--track-color);
+    box-shadow: 0 0 8px var(--track-color);
+    animation: pulse-dot 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .tracker-title {
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    flex: 1;
+  }
+  .tracker-clear {
+    font-size: 9px;
+    color: rgba(255,255,255,0.2);
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    transition: color 0.2s;
+  }
+  .tracker-clear:hover { color: rgba(255,255,255,0.6); }
+
+  .tracker-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .stat-box {
+    padding: 10px 12px;
+    text-align: center;
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+  .stat-box:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 8px;
+    color: rgba(255,255,255,0.25);
+    margin-top: 3px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .tracker-log {
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 8px 0;
+  }
+  .tracker-log::-webkit-scrollbar { width: 3px; }
+  .tracker-log::-webkit-scrollbar-track { background: transparent; }
+  .tracker-log::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+  .log-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 5px 16px;
+    animation: slide-in 0.3s ease-out;
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .log-time {
+    font-size: 8px;
+    color: rgba(255,255,255,0.2);
+    white-space: nowrap;
+    margin-top: 1px;
+    min-width: 38px;
+  }
+  .log-event {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+  .log-event .ev-type {
+    font-weight: 500;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 8px;
+    margin-right: 4px;
+    letter-spacing: 0.05em;
+  }
+  .ev-impression { background: rgba(59,130,246,0.2); color: #60a5fa; }
+  .ev-click { background: rgba(34,197,94,0.2); color: #4ade80; }
+  .ev-hover { background: rgba(251,191,36,0.15); color: #fbbf24; }
+  .ev-viewable { background: rgba(168,85,247,0.2); color: #c084fc; }
+  .ev-cta { background: rgba(249,115,22,0.2); color: #fb923c; }
+  .log-name {
+    color: rgba(255,255,255,0.45);
+  }
+
+  /* ==================== SECTION ==================== */
+  .section {
+    margin-bottom: 60px;
+  }
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .section-label h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+  }
+
+  .banners-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .bw {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .bw-label {
+    font-size: 9px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 0.1em;
+  }
+
+  /* ==================== ЯНДЕКС ==================== */
+  /* 300x250 */
+  .yandex-300 {
+    width: 300px; height: 250px;
+    background: #f5f0e8;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    font-family: 'Playfair Display', serif;
+  }
+  .yandex-300 .y-stripe {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: repeating-linear-gradient(90deg, #fc3f1d 0 40px, #ffdb4d 40px 80px, #fc3f1d 80px 120px);
+  }
+  .yandex-300 .y-logo {
+    position: absolute;
+    top: 22px; left: 20px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: #fc3f1d;
+    letter-spacing: -0.03em;
+  }
+  .yandex-300 .y-logo span { color: #1a1a1a; }
+  .yandex-300 .y-bg-text {
+    position: absolute;
+    bottom: -20px; right: -10px;
+    font-family: 'Playfair Display', serif;
+    font-size: 110px;
+    font-weight: 700;
+    color: rgba(252,63,29,0.06);
+    line-height: 1;
+    pointer-events: none;
+    letter-spacing: -0.05em;
+  }
+  .yandex-300 .y-headline {
+    position: absolute;
+    top: 66px; left: 20px; right: 20px;
+    font-size: 26px;
+    font-weight: 700;
+    color: #1a1a1a;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .yandex-300 .y-headline em {
+    font-style: italic;
+    color: #fc3f1d;
+  }
+  .yandex-300 .y-sub {
+    position: absolute;
+    top: 152px; left: 20px; right: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(26,26,26,0.5);
+    line-height: 1.5;
+  }
+  .yandex-300 .y-cta {
+    position: absolute;
+    bottom: 20px; left: 20px;
+    background: #fc3f1d;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 9px 20px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .yandex-300:hover .y-cta { background: #e02e10; transform: translateX(4px); }
+  .yandex-300 .y-dot {
+    position: absolute;
+    bottom: 24px; right: 20px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: #ffdb4d;
+    transition: transform 0.3s ease;
+  }
+  .yandex-300:hover .y-dot { transform: scale(1.4) rotate(45deg); }
+
+  /* 728x90 */
+  .yandex-728 {
+    width: 728px; height: 90px;
+    background: #1a1a1a;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+  .yandex-728 .y-left-block {
+    background: #fc3f1d;
+    width: 120px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .yandex-728 .y-left-block span {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    color: #fff;
+    letter-spacing: -0.03em;
+  }
+  .yandex-728 .y-middle {
+    padding: 0 24px;
+    flex: 1;
+  }
+  .yandex-728 .y-middle h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+  .yandex-728 .y-middle h3 em { font-style: italic; color: #ffdb4d; }
+  .yandex-728 .y-middle p {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: rgba(255,255,255,0.35);
+    margin-top: 5px;
+    letter-spacing: 0.05em;
+  }
+  .yandex-728 .y-chips {
+    display: flex; gap: 6px;
+    margin-right: 20px;
+    flex-shrink: 0;
+  }
+  .y-chip {
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.55);
+    font-size: 9px;
+    font-family: 'DM Mono', monospace;
+    padding: 4px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .yandex-728 .y-cta-lb {
+    background: #ffdb4d;
+    color: #1a1a1a;
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 12px 22px;
+    margin-right: 16px;
+    white-space: nowrap;
+    transition: transform 0.15s;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .yandex-728:hover .y-cta-lb { transform: scale(1.04); }
+
+  /* ==================== СБЕР ==================== */
+  .sber-300 {
+    width: 300px; height: 250px;
+    background: #21A038;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+  .sber-300 .sb-geo1 {
+    position: absolute;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    border: 40px solid rgba(255,255,255,0.08);
+    top: -80px; right: -60px;
+  }
+  .sber-300 .sb-geo2 {
+    position: absolute;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.12);
+    bottom: -40px; left: -30px;
+  }
+  .sber-300 .sb-logo-wrap {
+    position: absolute;
+    top: 20px; left: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sber-300 .sb-logo-icon {
+    width: 32px; height: 32px;
+    background: #fff;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sber-300 .sb-logo-icon svg { width: 20px; height: 20px; }
+  .sber-300 .sb-logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+  .sber-300 .sb-headline {
+    position: absolute;
+    top: 76px; left: 20px; right: 20px;
+    font-size: 38px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .sber-300 .sb-sub {
+    position: absolute;
+    top: 170px; left: 20px; right: 20px;
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.4;
+  }
+  .sber-300 .sb-cta {
+    position: absolute;
+    bottom: 18px; left: 20px;
+    background: #fff;
+    color: #21A038;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 9px 22px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    transition: transform 0.15s;
+  }
+  .sber-300:hover .sb-cta { transform: scale(1.05); }
+  .sber-300 .sb-badge {
+    position: absolute;
+    bottom: 22px; right: 20px;
+    width: 40px; height: 40px;
+    background: rgba(0,0,0,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 8px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.8);
+    letter-spacing: 0.05em;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  /* 160x600 Sber skyscraper */
+  .sber-160 {
+    width: 160px; height: 600px;
+    background: #0f0f0f;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+  .sber-160 .sb-side-top {
+    width: 100%;
+    height: 220px;
+    background: #21A038;
+    position: relative;
+    overflow: hidden;
+  }
+  .sber-160 .sb-side-circle {
+    position: absolute;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    border: 50px solid rgba(255,255,255,0.1);
+    top: -60px; left: -60px;
+  }
+  .sber-160 .sb-side-logo {
+    position: absolute;
+    top: 20px; left: 16px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .sber-160 .sb-side-logo span {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    color: #fff;
+  }
+  .sber-160 .sb-side-headline {
+    position: absolute;
+    bottom: 16px; left: 16px; right: 16px;
+    font-size: 32px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+  }
+  .sber-160 .sb-side-body {
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sb-feat {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .sb-feat-icon {
+    width: 28px; height: 28px;
+    background: rgba(33,160,56,0.15);
+    border: 1px solid rgba(33,160,56,0.3);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+  .sb-feat-text {
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.3;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .sber-160 .sb-side-cta {
+    position: absolute;
+    bottom: 20px; left: 16px; right: 16px;
+    background: #21A038;
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 11px;
+    text-align: center;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    transition: background 0.2s;
+  }
+  .sber-160:hover .sb-side-cta { background: #1a8030; }
+
+  /* ==================== ОЗОН ==================== */
+  .ozon-300 {
+    width: 300px; height: 250px;
+    background: #001433;
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .ozon-300 .oz-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,98,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,98,255,0.05) 1px, transparent 1px);
+    background-size: 20px 20px;
+    pointer-events: none;
+  }
+  .ozon-300 .oz-glow {
+    position: absolute;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,98,255,0.3) 0%, transparent 70%);
+    top: -50px; right: -50px;
+    pointer-events: none;
+  }
+  .ozon-300 .oz-logo {
+    position: absolute;
+    top: 18px; left: 18px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: #0062ff;
+    letter-spacing: -0.02em;
+  }
+  .ozon-300 .oz-badge {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: rgba(0,98,255,0.15);
+    border: 1px solid rgba(0,98,255,0.4);
+    color: #4d94ff;
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    padding: 4px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.1em;
+  }
+  .ozon-300 .oz-headline {
+    position: absolute;
+    top: 45px; left: 18px; right: 18px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .ozon-300 .oz-headline .oz-accent {
+    color: #0062ff;
+    -webkit-text-stroke: 1px #0062ff;
+  }
+  .ozon-300 .oz-line {
+    position: absolute;
+    top: 168px; left: 18px;
+    width: 40px; height: 2px;
+    background: #0062ff;
+  }
+  .ozon-300 .oz-sub {
+    position: absolute;
+    top: 180px; left: 18px; right: 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9.5px;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.5;
+  }
+  .ozon-300 .oz-cta {
+    position: absolute;
+    bottom: 8px; left: 18px;
+    background: #0062ff;
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 9px 22px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 4px;
+    transition: box-shadow 0.2s, transform 0.15s;
+  }
+  .ozon-300:hover .oz-cta {
+    box-shadow: 0 0 20px rgba(0,98,255,0.6);
+    transform: translateY(-2px);
+  }
+  .ozon-300 .oz-price {
+    position: absolute;
+    bottom: 10px; right: 18px;
+    text-align: right;
+  }
+  .ozon-300 .oz-price .price-val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: #0062ff;
+  }
+  .ozon-300 .oz-price .price-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 7px;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.1em;
+  }
+  .ozon-300 .oz-scan-line {
+    position: absolute;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(0,98,255,0.5), transparent);
+    pointer-events: none;
+    top: 0;
+  }
+
+  /* 728x90 Ozon */
+  .ozon-728 {
+    width: 728px; height: 90px;
+    background: #001433;
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+  .ozon-728 .oz-lb-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,98,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,98,255,0.04) 1px, transparent 1px);
+    background-size: 20px 20px;
+    pointer-events: none;
+  }
+  .ozon-728 .oz-lb-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: #0062ff;
+    margin: 0 24px;
+    flex-shrink: 0;
+    letter-spacing: -0.03em;
+  }
+  .ozon-728 .oz-lb-div {
+    width: 1px; height: 40px;
+    background: rgba(0,98,255,0.3);
+    flex-shrink: 0;
+    margin-right: 24px;
+  }
+  .ozon-728 .oz-lb-text { flex: 1; }
+  .ozon-728 .oz-lb-text h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    text-transform: uppercase;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .ozon-728 .oz-lb-text h3 span { color: #0062ff; }
+  .ozon-728 .oz-lb-text p {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: rgba(255,255,255,0.3);
+    margin-top: 4px;
+    letter-spacing: 0.06em;
+  }
+  .ozon-728 .oz-lb-tags {
+    display: flex; gap: 6px; margin: 0 20px; flex-shrink: 0;
+  }
+  .oz-tag {
+    border: 1px solid rgba(0,98,255,0.35);
+    color: #4d94ff;
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    padding: 4px 8px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .ozon-728 .oz-lb-cta {
+    background: #0062ff;
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 12px 22px;
+    margin-right: 16px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    border-radius: 4px;
+    transition: box-shadow 0.2s;
+  }
+  .ozon-728:hover .oz-lb-cta { box-shadow: 0 0 20px rgba(0,98,255,0.5); }
+
+  /* ==================== АВИТО ==================== */
+  .avito-300 {
+    width: 300px; height: 250px;
+    background: #fff;
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+    font-family: 'Syne', sans-serif;
+  }
+  .avito-300 .av-top {
+    height: 110px;
+    background: linear-gradient(135deg, #00AAFF 0%, #00C4A7 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .avito-300 .av-top-circle1 {
+    position: absolute;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    top: -60px; right: -60px;
+  }
+  .avito-300 .av-top-circle2 {
+    position: absolute;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    bottom: -20px; left: 20px;
+  }
+  .avito-300 .av-logo {
+    position: absolute;
+    top: 16px; left: 16px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.03em;
+  }
+  .avito-300 .av-top-sub {
+    position: absolute;
+    bottom: 14px; left: 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 0.02em;
+  }
+  .avito-300 .av-body {
+    padding: 16px;
+  }
+  .avito-300 .av-headline {
+    font-size: 20px;
+    font-weight: 800;
+    color: #1a1a1a;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .avito-300 .av-headline span { color: #00AAFF; }
+  .avito-300 .av-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: #888;
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+  .avito-300 .av-cta-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+  .avito-300 .av-cta {
+    background: #00AAFF;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 9px 18px;
+    border-radius: 100px;
+    letter-spacing: 0.03em;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .avito-300:hover .av-cta { background: #009ae6; transform: scale(1.04); }
+  .avito-300 .av-stat {
+    text-align: right;
+  }
+  .avito-300 .av-stat .num {
+    font-size: 18px;
+    font-weight: 800;
+    color: #1a1a1a;
+    line-height: 1;
+  }
+  .avito-300 .av-stat .lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 7px;
+    color: #aaa;
+    letter-spacing: 0.06em;
+  }
+
+  /* 320x50 Avito Mobile */
+  .avito-320 {
+    width: 320px; height: 50px;
+    background: linear-gradient(90deg, #00AAFF, #00C4A7);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+  .avito-320 .av-m-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    color: #fff;
+    margin: 0 16px;
+    letter-spacing: -0.03em;
+    flex-shrink: 0;
+  }
+  .avito-320 .av-m-div {
+    width: 1px; height: 24px;
+    background: rgba(255,255,255,0.3);
+    flex-shrink: 0;
+    margin-right: 14px;
+  }
+  .avito-320 .av-m-text {
+    flex: 1;
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.01em;
+  }
+  .avito-320 .av-m-cta {
+    background: #fff;
+    color: #00AAFF;
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 7px 14px;
+    margin-right: 10px;
+    border-radius: 100px;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+  }
+  .avito-320:hover .av-m-cta { transform: scale(1.05); }
+  .avito-320 .av-m-shine {
+    position: absolute;
+    top: 0; left: -80%;
+    width: 50%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+    pointer-events: none;
+  }
+
+  /* ==================== Т-Банк ==================== */
+  .tinkoff-300 {
+    width: 300px; height: 250px;
+    background: #111;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .tinkoff-300 .tk-gold-line {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #f5c842, #e8a000, #f5c842, transparent);
+  }
+  .tinkoff-300 .tk-noise {
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: 0.4;
+  }
+  .tinkoff-300 .tk-logo {
+    position: absolute;
+    top: 20px; left: 20px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    color: #f5c842;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .tinkoff-300 .tk-card-shape {
+    position: absolute;
+    top: 16px; right: 16px;
+    width: 50px; height: 32px;
+    background: linear-gradient(135deg, #f5c842, #e8a000);
+    border-radius: 4px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 4px;
+  }
+  .tinkoff-300 .tk-card-shape::after {
+    content: '';
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.3);
+  }
+  .tinkoff-300 .tk-headline {
+    position: absolute;
+    top: 37px; left: 20px; right: 20px;
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .tinkoff-300 .tk-headline em {
+    font-style: italic;
+    color: #f5c842;
+  }
+  .tinkoff-300 .tk-rule {
+    position: absolute;
+    top: 158px; left: 20px;
+    width: 30px; height: 1px;
+    background: #f5c842;
+  }
+  .tinkoff-300 .tk-sub {
+    position: absolute;
+    top: 170px; left: 20px; right: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: rgba(255,255,255,0.35);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+  }
+  .tinkoff-300 .tk-cta {
+    position: absolute;
+    bottom: 20px; left: 20px;
+    border: 1px solid #f5c842;
+    color: #f5c842;
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 8px 18px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: background 0.2s, color 0.2s;
+  }
+  .tinkoff-300:hover .tk-cta {
+    background: #f5c842;
+    color: #111;
+  }
+  .tinkoff-300 .tk-apr {
+    position: absolute;
+    bottom: 22px; right: 20px;
+    font-family: 'Syne', sans-serif;
+    text-align: right;
+  }
+  .tinkoff-300 .tk-apr .apr-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: #f5c842;
+    line-height: 1;
+  }
+  .tinkoff-300 .tk-apr .apr-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 7px;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.08em;
+  }
+
+  /* 728x90 Т-Банк */
+  .tinkoff-728 {
+    width: 728px; height: 90px;
+    background: #111;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+  .tinkoff-728 .tk-lb-left {
+    background: linear-gradient(135deg, #f5c842, #d4960a);
+    width: 90px; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .tinkoff-728 .tk-lb-left span {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: #111;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  .tinkoff-728 .tk-lb-gold-line {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #f5c842, transparent 50%);
+  }
+  .tinkoff-728 .tk-lb-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    color: #f5c842;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0 20px;
+    flex-shrink: 0;
+  }
+  .tinkoff-728 .tk-lb-text { flex: 1; }
+  .tinkoff-728 .tk-lb-text h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+  }
+  .tinkoff-728 .tk-lb-text h3 em { font-style: italic; color: #f5c842; }
+  .tinkoff-728 .tk-lb-text p {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: rgba(255,255,255,0.3);
+    margin-top: 4px;
+    letter-spacing: 0.04em;
+  }
+  .tinkoff-728 .tk-lb-apr {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: #f5c842;
+    margin: 0 20px;
+    flex-shrink: 0;
+  }
+  .tinkoff-728 .tk-lb-cta {
+    border: 1px solid #f5c842;
+    color: #f5c842;
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 10px 20px;
+    margin-right: 16px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    white-space: nowrap;
+    transition: background 0.2s, color 0.2s;
+  }
+  .tinkoff-728:hover .tk-lb-cta { background: #f5c842; color: #111; }
+  </style>
+
+</head>
+<body>
+  <!-- TRACKING PANEL -->
+  <div id="tracker-panel">
+    <div class="tracker-header">
+      <div class="tracker-dot"></div>
+      <span class="tracker-title">Event Tracker · Live</span>
+      <span class="tracker-clear" onclick="clearLog()">CLEAR</span>
+    </div>
+    <div class="tracker-stats">
+      <div class="stat-box">
+        <div class="stat-num" id="cnt-impressions">0</div>
+        <div class="stat-label">Impressions</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="cnt-clicks">0</div>
+        <div class="stat-label">Clicks</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="cnt-ctr">0%</div>
+        <div class="stat-label">CTR</div>
+      </div>
+    </div>
+    <div class="tracker-log" id="tracker-log">
+      <div class="log-entry">
+        <span class="log-time">--:--</span>
+        <span class="log-event" style="color:rgba(255,255,255,0.2);font-size:9px">Ожидание событий...</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-header">
+    <h1>HTML5 Banners Showcase</h1>
+    <p>Multi-Brand · CSS3 · GSAP · Tracking & Analytics · Interactive</p>
+  </div>
+
+  <!-- ==================== ЯНДЕКС ==================== -->
+  <div class="section">
+    <div class="section-label"><h2>Яндекс · Editorial Warm</h2></div>
+    <div class="banners-row">
+      <div class="bw">
+        <div class="yandex-300 banner" data-brand="Яндекс" data-format="300×250" id="yan1">
+          <div class="y-stripe"></div>
+          <div class="y-bg-text">Я</div>
+          <div class="y-logo">Ян<span>декс</span></div>
+          <div class="y-headline" id="yan-h">Найдётся<br><em>всё</em></div>
+          <div class="y-sub">Реклама в поиске<br>и на сервисах Яндекса</div>
+          <div class="y-cta" id="yan-cta">Разместить рекламу</div>
+          <div class="y-dot"></div>
+        </div>
+        <span class="bw-label">300×250</span>
+      </div>
+      <div class="bw" style="align-self:center">
+        <div class="yandex-728 banner" data-brand="Яндекс" data-format="728×90" id="yan2">
+          <div class="y-left-block"><span>Ян<br>декс</span></div>
+          <div class="y-middle">
+            <h3>Реклама, которая <em>работает</em></h3>
+            <p>Яндекс Директ · Поиск · РСЯ · Баннеры · Видео · OLV</p>
+          </div>
+          <div class="y-chips">
+            <div class="y-chip">Поиск</div>
+            <div class="y-chip">РСЯ</div>
+            <div class="y-chip">Видео</div>
+          </div>
+          <div class="y-cta-lb" id="yan2-cta">Начать</div>
+        </div>
+        <span class="bw-label">728×90</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== СБЕР ==================== -->
+  <div class="section">
+    <div class="section-label"><h2>Сбер · Brutalist Green</h2></div>
+    <div class="banners-row">
+      <div class="bw">
+        <div class="sber-300 banner" data-brand="Сбер" data-format="300×250" id="sb1">
+          <div class="sb-geo1"></div>
+          <div class="sb-geo2"></div>
+          <div class="sb-logo-wrap">
+            <div class="sb-logo-icon">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#21A038" stroke-width="2.5"/><path d="M8 12l3 3 5-5" stroke="#21A038" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <span class="sb-logo-text">Сбер</span>
+          </div>
+          <div class="sb-headline" id="sb-h">Деньги<br>работают</div>
+          <div class="sb-sub">Вклады от 16% годовых.<br>Открытие онлайн за 2 минуты.</div>
+          <div class="sb-cta" id="sb-cta">Открыть вклад</div>
+          <div class="sb-badge">16%<br>годовых</div>
+        </div>
+        <span class="bw-label">300×250</span>
+      </div>
+      <div class="bw">
+        <div class="sber-160 banner" data-brand="Сбер" data-format="160×600" id="sb2">
+          <div class="sb-side-top">
+            <div class="sb-side-circle"></div>
+            <div class="sb-side-logo">
+              <div class="sb-logo-icon" style="width:24px;height:24px;border-radius:6px">
+                <svg viewBox="0 0 24 24" fill="none" width="14" height="14"><circle cx="12" cy="12" r="9" stroke="#21A038" stroke-width="2.5"/><path d="M8 12l3 3 5-5" stroke="#21A038" stroke-width="2" stroke-linecap="round"/></svg>
+              </div>
+              <span>Сбер</span>
+            </div>
+            <div class="sb-side-headline">Деньги<br>рабо<br>тают</div>
+          </div>
+          <div class="sb-side-body" id="sb2-list">
+            <div class="sb-feat"><div class="sb-feat-icon">💰</div><div class="sb-feat-text">Вклады до 16% годовых</div></div>
+            <div class="sb-feat"><div class="sb-feat-icon">📱</div><div class="sb-feat-text">Онлайн за 2 минуты</div></div>
+            <div class="sb-feat"><div class="sb-feat-icon">🔒</div><div class="sb-feat-text">Застраховано АСВ</div></div>
+            <div class="sb-feat"><div class="sb-feat-icon">🎁</div><div class="sb-feat-text">Бонусы СберСпасибо</div></div>
+          </div>
+          <div class="sb-side-cta" id="sb2-cta">Открыть вклад →</div>
+        </div>
+        <span class="bw-label">160×600</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ОЗОН ==================== -->
+  <div class="section">
+    <div class="section-label"><h2>Ozon · Neon Futuristic</h2></div>
+    <div class="banners-row">
+      <div class="bw">
+        <div class="ozon-300 banner" data-brand="Ozon" data-format="300×250" id="oz1">
+          <div class="oz-grid"></div>
+          <div class="oz-glow"></div>
+          <div class="oz-scan-line" id="oz-scan"></div>
+          <div class="oz-logo">OZON</div>
+          <div class="oz-badge">SALE · 24H</div>
+          <div class="oz-headline" id="oz-h">СКИД<br>КИ ДО<br><span class="oz-accent">70%</span></div>
+          <div class="oz-line"></div>
+          <div class="oz-sub">Электроника · Одежда<br>Красота · Дом</div>
+          <div class="oz-cta" id="oz-cta">Смотреть →</div>
+          <div class="oz-price">
+            <div class="price-val">∞</div>
+            <div class="price-label">ТОВАРОВ</div>
+          </div>
+        </div>
+        <span class="bw-label">300×250</span>
+      </div>
+      <div class="bw" style="align-self:center">
+        <div class="ozon-728 banner" data-brand="Ozon" data-format="728×90" id="oz2">
+          <div class="oz-lb-grid"></div>
+          <div class="oz-lb-logo">OZON</div>
+          <div class="oz-lb-div"></div>
+          <div class="oz-lb-text">
+            <h3>Скидки до <span>70%</span> на всё</h3>
+            <p>ЭЛЕКТРОНИКА · МОДА · ДОМ · КРАСОТА · СПОРТ · И МНОГОЕ ДРУГОЕ</p>
+          </div>
+          <div class="oz-lb-tags">
+            <div class="oz-tag">-70%</div>
+            <div class="oz-tag">ДОСТАВКА</div>
+            <div class="oz-tag">24/7</div>
+          </div>
+          <div class="oz-lb-cta" id="oz2-cta">Купить →</div>
+        </div>
+        <span class="bw-label">728×90</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Т-Банк ==================== -->
+  <div class="section">
+    <div class="section-label"><h2>T-Банк · Luxury Gold Editorial</h2></div>
+    <div class="banners-row">
+      <div class="bw">
+        <div class="tinkoff-300 banner" data-brand="T-Банк" data-format="300×250" id="tk1">
+          <div class="tk-gold-line"></div>
+          <div class="tk-noise"></div>
+          <div class="tk-logo">T‑Банк</div>
+          <div class="tk-card-shape"></div>
+          <div class="tk-headline" id="tk-h">Карта без<br>комиссий<br>и <em>лишних</em><br>условий</div>
+          <div class="tk-rule"></div>
+          <div class="tk-sub">Кэшбэк до 5% · 0 ₽ обслуживание<br>Моментальный выпуск онлайн</div>
+          <div class="tk-cta" id="tk-cta">Оформить карту</div>
+          <div class="tk-apr">
+            <div class="apr-val">5%</div>
+            <div class="apr-lbl">КЭШБЭК</div>
+          </div>
+        </div>
+        <span class="bw-label">300×250</span>
+      </div>
+      <div class="bw" style="align-self:center">
+        <div class="tinkoff-728 banner" data-brand="T-Банк" data-format="728×90" id="tk2">
+          <div class="tk-lb-gold-line"></div>
+          <div class="tk-lb-left"><span>T‑<br>Банк</span></div>
+          <div class="tk-lb-logo">T‑Банк</div>
+          <div class="tk-lb-text">
+            <h3>Карта без комиссий и <em>лишних условий</em></h3>
+            <p>КЭШБЭК · БЕСПЛАТНОЕ ОБСЛУЖИВАНИЕ · МОМЕНТАЛЬНЫЙ ВЫПУСК · ДОСТАВКА</p>
+          </div>
+          <div class="tk-lb-apr">5%</div>
+          <div class="tk-lb-cta" id="tk2-cta">Оформить карту</div>
+        </div>
+        <span class="bw-label">728×90</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== АВИТО ==================== -->
+  <div class="section">
+    <div class="section-label"><h2>Авито · Fresh Mint Human</h2></div>
+    <div class="banners-row">
+      <div class="bw">
+        <div class="avito-300 banner" data-brand="Авито" data-format="300×250" id="av1">
+          <div class="av-top">
+            <div class="av-top-circle1"></div>
+            <div class="av-top-circle2"></div>
+            <div class="av-logo">Авито</div>
+            <div class="av-top-sub">Покупай. Продавай. Просто.</div>
+          </div>
+          <div class="av-body">
+            <div class="av-headline" id="av-h">Найди своё<br>объявление <span>здесь</span></div>
+            <div class="av-sub">Миллионы товаров · Авто · Недвижимость<br>Услуги · Работа · Животные</div>
+            <div class="av-cta-wrap">
+              <div class="av-cta" id="av-cta">Смотреть →</div>
+              <div class="av-stat">
+                <div class="num">65M+</div>
+                <div class="lbl">ОБЪЯВЛЕНИЙ</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="bw-label">300×250</span>
+      </div>
+      <div class="bw" style="align-self:center">
+        <div class="avito-320 banner" data-brand="Авито" data-format="320×50" id="av2">
+          <div class="av-m-logo">Авито</div>
+          <div class="av-m-div"></div>
+          <div class="av-m-text">65 млн объявлений прямо сейчас</div>
+          <div class="av-m-cta" id="av2-cta">Открыть →</div>
+          <div class="av-m-shine" id="av2-shine"></div>
+        </div>
+        <span class="bw-label">320×50</span>
+      </div>
+    </div>
+  </div>
+
+<script>
+  /* ==================== TRACKING ENGINE ==================== */
+  const tracker = {
+    impressions: 0,
+    clicks: 0,
+    hovers: 0,
+    events: [],
+
+    fire(type, brand, format, extra = {}) {
+      const ts = new Date();
+      const time = ts.toTimeString().slice(0,8);
+      const event = { type, brand, format, time, ...extra };
+      this.events.unshift(event);
+
+      // Update counters
+      if (type === 'impression') this.impressions++;
+      if (type === 'click' || type === 'cta_click') this.clicks++;
+
+      this.updateUI(event);
+      this.sendToAnalytics(event);
+    },
+
+    updateUI(event) {
+      document.getElementById('cnt-impressions').textContent = this.impressions;
+      document.getElementById('cnt-clicks').textContent = this.clicks;
+      const ctr = this.impressions > 0 ? ((this.clicks / this.impressions) * 100).toFixed(1) : '0';
+      document.getElementById('cnt-ctr').textContent = ctr + '%';
+
+      const log = document.getElementById('tracker-log');
+      const labels = {
+        impression: 'IMPRESSION', click: 'CLICK', hover: 'HOVER',
+        viewable: 'VIEWABLE', cta_click: 'CTA'
+      };
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+      entry.innerHTML = `
+        <span class="log-time">${event.time.slice(3)}</span>
+        <span class="log-event">
+          <span class="ev-type ev-${event.type}">${labels[event.type]||event.type}</span>
+          <span class="log-name">${event.brand} · ${event.format}</span>
+        </span>`;
+      // Remove placeholder
+      const placeholder = log.querySelector('[style]');
+      if (placeholder) placeholder.remove();
+      log.insertBefore(entry, log.firstChild);
+      if (log.children.length > 30) log.removeChild(log.lastChild);
+    },
+
+    sendToAnalytics(event) {
+      // Simulated analytics pixel / dataLayer push
+      console.group(`%c[Banner Tracker] ${event.type.toUpperCase()}`, 'color:#22c55e;font-weight:bold');
+      console.log('Brand:', event.brand);
+      console.log('Format:', event.format);
+      console.log('Time:', event.time);
+      console.log('Payload:', JSON.stringify(event));
+      console.groupEnd();
+
+      // Simulated GTM dataLayer
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: `banner_${event.type}`,
+        banner_brand: event.brand,
+        banner_format: event.format,
+        banner_timestamp: event.time
+      });
+
+      // Simulated YM (Yandex.Metrika) counter
+      if (window.ym) ym(12345678, 'reachGoal', `banner_${event.type}`, { brand: event.brand });
+
+      // Simulated pixel beacon
+      if (event.type === 'click') {
+        const img = new Image();
+        img.src = `data:image/gif;base64,R0lGODlhAQABAAAAACw=`; // 1×1 pixel beacon stub
+      }
+    }
+  };
+
+  function clearLog() {
+    document.getElementById('tracker-log').innerHTML = '';
+    tracker.impressions = 0;
+    tracker.clicks = 0;
+    tracker.events = [];
+    document.getElementById('cnt-impressions').textContent = '0';
+    document.getElementById('cnt-clicks').textContent = '0';
+    document.getElementById('cnt-ctr').textContent = '0%';
+  }
+
+  /* ── Impression tracking via IntersectionObserver ── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !entry.target.dataset.seen) {
+        entry.target.dataset.seen = '1';
+        tracker.fire('impression', entry.target.dataset.brand, entry.target.dataset.format);
+        // Viewable impression (50% for 1s) — simplified
+        setTimeout(() => {
+          tracker.fire('viewable', entry.target.dataset.brand, entry.target.dataset.format);
+        }, 1000);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  /* ── Register all banners ── */
+  document.querySelectorAll('.banner').forEach(b => {
+    observer.observe(b);
+
+    // Click tracking
+    b.addEventListener('click', () => {
+      tracker.fire('click', b.dataset.brand, b.dataset.format);
+      gsap.to(b, { scale: 0.97, duration: 0.08, yoyo: true, repeat: 1, ease: 'power2.inOut' });
+    });
+
+    // Hover tracking (debounced)
+    let hoverTimer;
+    b.addEventListener('mouseenter', () => {
+      hoverTimer = setTimeout(() => {
+        tracker.fire('hover', b.dataset.brand, b.dataset.format);
+      }, 300);
+    });
+    b.addEventListener('mouseleave', () => clearTimeout(hoverTimer));
+  });
+
+  /* ── CTA click tracking ── */
+  document.querySelectorAll('[id$="-cta"]').forEach(cta => {
+    cta.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const banner = cta.closest('.banner');
+      tracker.fire('cta_click', banner.dataset.brand, banner.dataset.format);
+    });
+  });
+
+
+  /* ==================== GSAP ANIMATIONS ==================== */
+  // Яндекс 300x250
+  gsap.from('#yan-h', { opacity: 0, y: 25, duration: 0.7, delay: 0.3, ease: 'power3.out' });
+  gsap.from('#yan1 .y-sub', { opacity: 0, y: 15, duration: 0.5, delay: 0.7, ease: 'power2.out' });
+  gsap.from('#yan-cta', { opacity: 0, x: -15, duration: 0.4, delay: 1.0, ease: 'power2.out' });
+  gsap.from('#yan1 .y-dot', { scale: 0, duration: 0.5, delay: 1.2, ease: 'back.out(2)' });
+
+  // Яндекс 728x90
+  gsap.from('#yan2 .y-left-block', { scaleX: 0, transformOrigin: 'left', duration: 0.5, delay: 0.2, ease: 'power3.out' });
+  gsap.from('#yan2 .y-middle', { opacity: 0, x: -20, duration: 0.5, delay: 0.5, ease: 'power2.out' });
+  gsap.from('#yan2 .y-chip', { opacity: 0, y: 10, stagger: 0.1, duration: 0.4, delay: 0.8, ease: 'power2.out' });
+  gsap.from('#yan2-cta', { opacity: 0, scale: 0.8, duration: 0.4, delay: 1.1, ease: 'back.out(2)' });
+
+  // Сбер 300x250
+  gsap.from('#sb-h', { opacity: 0, y: 30, duration: 0.6, delay: 0.3, ease: 'power3.out' });
+  gsap.from('#sb1 .sb-sub', { opacity: 0, duration: 0.5, delay: 0.8, ease: 'power2.out' });
+  gsap.from('#sb-cta', { opacity: 0, y: 10, duration: 0.4, delay: 1.0, ease: 'power2.out' });
+  gsap.from('#sb1 .sb-badge', { opacity: 0, scale: 0, duration: 0.5, delay: 1.2, ease: 'back.out(2)' });
+
+  // Сбер 160x600
+  gsap.from('#sb2 .sb-side-top', { scaleY: 0, transformOrigin: 'top', duration: 0.6, delay: 0.2, ease: 'power3.out' });
+  gsap.from('#sb2 .sb-side-headline', { opacity: 0, y: 20, duration: 0.5, delay: 0.6, ease: 'power2.out' });
+  gsap.from('#sb2-list .sb-feat', { opacity: 0, x: -20, stagger: 0.12, duration: 0.4, delay: 0.9, ease: 'power2.out' });
+  gsap.from('#sb2-cta', { opacity: 0, y: 10, duration: 0.4, delay: 1.6, ease: 'power2.out' });
+
+  // Ozon scan line loop
+  gsap.fromTo('#oz-scan',
+    { top: '-2px' },
+    { top: '252px', duration: 2.5, repeat: -1, ease: 'none', delay: 1 }
+  );
+
+  // Ozon 300x250
+  gsap.from('#oz-h', { opacity: 0, y: 30, duration: 0.6, delay: 0.4, ease: 'power3.out' });
+  gsap.from('#oz1 .oz-line', { scaleX: 0, transformOrigin: 'left', duration: 0.4, delay: 0.9, ease: 'power2.out' });
+  gsap.from('#oz1 .oz-sub', { opacity: 0, duration: 0.5, delay: 1.1, ease: 'power2.out' });
+  gsap.from('#oz-cta', { opacity: 0, x: -10, duration: 0.4, delay: 1.3, ease: 'power2.out' });
+
+  // Ozon 728x90
+  gsap.from('#oz2 .oz-lb-logo', { opacity: 0, x: -15, duration: 0.5, delay: 0.3, ease: 'power2.out' });
+  gsap.from('#oz2 .oz-lb-text', { opacity: 0, x: -10, duration: 0.5, delay: 0.5, ease: 'power2.out' });
+  gsap.from('#oz2 .oz-tag', { opacity: 0, y: 8, stagger: 0.1, duration: 0.3, delay: 0.8, ease: 'power2.out' });
+  gsap.from('#oz2-cta', { opacity: 0, scale: 0.8, duration: 0.4, delay: 1.1, ease: 'back.out(2)' });
+
+  // Tinkoff 300x250
+  gsap.from('#tk1 .tk-logo', { opacity: 0, duration: 0.4, delay: 0.2, ease: 'power2.out' });
+  gsap.from('#tk-h', { opacity: 0, y: 25, duration: 0.7, delay: 0.4, ease: 'power3.out' });
+  gsap.from('#tk1 .tk-rule', { scaleX: 0, transformOrigin: 'left', duration: 0.4, delay: 1.0, ease: 'power2.out' });
+  gsap.from('#tk1 .tk-sub', { opacity: 0, duration: 0.5, delay: 1.2, ease: 'power2.out' });
+  gsap.from('#tk-cta', { opacity: 0, y: 10, duration: 0.4, delay: 1.4, ease: 'power2.out' });
+  gsap.from('#tk1 .tk-apr', { opacity: 0, scale: 0.5, duration: 0.5, delay: 1.6, ease: 'back.out(2)' });
+
+  // Tinkoff 728x90
+  gsap.from('#tk2 .tk-lb-left', { scaleY: 0, transformOrigin: 'top', duration: 0.5, delay: 0.2, ease: 'power3.out' });
+  gsap.from('#tk2 .tk-lb-text', { opacity: 0, x: -15, duration: 0.5, delay: 0.6, ease: 'power2.out' });
+  gsap.from('#tk2 .tk-lb-apr', { opacity: 0, scale: 0.5, duration: 0.5, delay: 0.9, ease: 'back.out(2)' });
+  gsap.from('#tk2-cta', { opacity: 0, duration: 0.4, delay: 1.1, ease: 'power2.out' });
+
+  // Avito 300x250
+  gsap.from('#av1 .av-top', { scaleX: 0, transformOrigin: 'left', duration: 0.6, delay: 0.2, ease: 'power3.out' });
+  gsap.from('#av-h', { opacity: 0, y: 20, duration: 0.5, delay: 0.7, ease: 'power2.out' });
+  gsap.from('#av1 .av-sub', { opacity: 0, duration: 0.4, delay: 1.0, ease: 'power2.out' });
+  gsap.from('#av-cta', { opacity: 0, scale: 0.8, duration: 0.4, delay: 1.2, ease: 'back.out(2)' });
+
+  // Avito 320x50
+  gsap.from('#av2 .av-m-text', { opacity: 0, x: -10, duration: 0.5, delay: 0.3, ease: 'power2.out' });
+  gsap.from('#av2-cta', { opacity: 0, scale: 0.8, duration: 0.4, delay: 0.7, ease: 'back.out(2)' });
+  gsap.to('#av2-shine', { left: '130%', duration: 1.5, repeat: -1, repeatDelay: 3.5, ease: 'power1.inOut', delay: 1 });
+</script>
+
+</body>
+</html>
